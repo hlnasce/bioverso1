@@ -16,6 +16,8 @@ const assertions = [
   ['alternativa externa declara limites de sincronização', () => assert.match(html, /não sincroniza seleção, desmontagem ou comandos do Interaction Manager/)],
   ['câmera de gestos é interrompida e bloqueada durante WebXR', () => { assert.match(arController, /stopHandCameraForAR/); assert.match(gesture, /Câmera reservada pela sessão AR/); }],
   ['biblioteca externa só é solicitada após clique deliberado', () => assert.match(arController, /fallbackButton\.addEventListener\('click', openExternalViewer\)/)],
+  ['ao detectar a superfície, o aviso de busca vira mensagem breve e desaparece', () => { assert.match(arController, /code === 'surface-found'[\s\S]*?showBriefStatus\('Superfície encontrada/); assert.match(arController, /statusText\.hidden = true/); }],
+  ['a célula posicionada não mantém o aviso de busca sobre a visualização', () => { assert.match(arController, /code === 'placed-pending-anchor'[\s\S]*?showBriefStatus\('Célula posicionada\.'/); assert.match(arController, /code !== 'tracking-stable'/); }],
 ];
 for (const [label, run] of assertions) { run(); console.log(`✓ ${label}`); }
 console.log(`Fase 7 · integração estática: ${assertions.length} verificações passaram; não substituem teste de WebXR em dispositivo físico.`);
