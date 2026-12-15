@@ -20,6 +20,7 @@ let externalViewer = null;
 let externalViewerLoaded = false;
 let active = false;
 let investigationStep = -1;
+let statusDismissTimer = 0;
 
 const investigation = [
   { title: '1 · Observe', text: 'Posicione a célula em uma superfície real e observe sua organização. Primeiro, use “Posicionar célula” depois de o aparelho encontrar a superfície.' },
@@ -30,9 +31,21 @@ const investigation = [
 ];
 
 function setStatus(message, state = 'ready') {
+  window.clearTimeout(statusDismissTimer);
+  statusDismissTimer = 0;
+  statusText.hidden = false;
   statusText.textContent = message;
   const badge = panel.querySelector('[data-ar-live-indicator]');
   if (badge) badge.dataset.state = state;
+}
+
+function showBriefStatus(message, state = 'ready', duration = 2200) {
+  setStatus(message, state);
+  statusDismissTimer = window.setTimeout(() => {
+    statusText.textContent = '';
+    statusText.hidden = true;
+    statusDismissTimer = 0;
+  }, duration);
 }
 
 function syncButtons() {
@@ -148,7 +161,13 @@ function updateStateFromViewer(event) {
   const { code, message, state } = event.detail || {};
   if (code === 'session-active') active = true;
   if (code === 'session-ended') { active = false; restoreHandMode(); }
-  if (message) setStatus(message, state || 'ready');
+  if (code === 'surface-found') {
+    showBriefStatus('Superfície encontrada. Toque em “Posicionar célula”.', 'ready');
+  } else if (code === 'placed-pending-anchor' || code === 'placed-anchor' || code === 'placed-reference') {
+    showBriefStatus('Célula posicionada.', 'active', 1800);
+  } else if (code !== 'tracking-stable' && message) {
+    setStatus(message, state || 'ready');
+  }
   const placement = window.bioversoARViewer?.getState?.();
   if (placement) {
     placeButton.hidden = !active || placement.placed;
