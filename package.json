@@ -1,0 +1,13 @@
+{
+  "name": "bioverso-laboratorio",
+  "version": "0.6.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:voz": "node tests/voice-interpreter.test.mjs && node tests/voice-recognition.test.mjs && node tests/voice-synthesis.test.mjs",
+    "test:gestos": "node tests/gesture-core.test.mjs",
+    "test:ar": "node tests/ar-session-service.test.mjs && node tests/ar-placement-core.test.mjs && node tests/ar-integration.test.mjs",
+    "test": "npm run test:voz && npm run test:gestos && npm run test:ar"
+  },
+  "engines": { "node": ">=18" }
+}
